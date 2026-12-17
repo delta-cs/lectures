@@ -9,17 +9,17 @@ které v roce 1991 vytvořil [Linus Torvalds](https://en.wikipedia.org/wiki/Linu
 
 Nejrozšířenějšími Linuxovými distribucemi jsou:
 
-- [Ubuntu](https://ubuntu.com/)
 - [Debian](https://www.debian.org/)
+- [Ubuntu](https://ubuntu.com/) (vychází z Debianu)
 - [Fedora](https://fedoraproject.org/)
-- [CentOS](https://www.centos.org/)
+- [Rocky Linux](https://rockylinux.org/) / [AlmaLinux](https://almalinux.org/) (nástupci CentOS Linux, jehož vývoj byl ukončen)
 - [Arch Linux](https://archlinux.org/)
 - [openSUSE](https://www.opensuse.org/)
 - [Gentoo](https://www.gentoo.org/)
 
 V různých distribucích se často liší:
 
-- balíčkovací systémy (např. `apt`, `yum`, `pacman`, `dnf`)
+- balíčkovací systémy (např. `apt`, `dnf`, `pacman`, `zypper`)
 - desktopové prostředí (např. `GNOME`, `KDE`, `XFCE`, `LXDE`, `i3`)
 - umístění konfiguračních souborů
 - nástroje pro správu systému
@@ -43,19 +43,38 @@ protože desktopové prostředí zabírá zbytečně mnoho výpočetních zdroj�
 
 ## Příprava playgroundu
 
-> Na Coderových instaních dostáváte přístup do Ubuntu serveru, který je předinstalován a přednastaven pomocí nástroje [cloud-init](https://cloudinit.readthedocs.io/en/latest/)
+> Na Coderových instancích dostáváte přístup do Debian serveru, který je předinstalován a přednastaven pomocí nástroje [cloud-init](https://cloudinit.readthedocs.io/en/latest/)
 > 
 > Nemusíte se tedy starat o instalaci operačního systému, ale můžete se okamžitě pustit do práce
 
-Nastartuje si nový `ubuntu` workspace přes Coder
+Nastartujte si nový `debian` workspace přes Coder
+
+Ověřte si, na jaké distribuci a verzi pracujete
+
+```shell
+cat /etc/os-release
+```
 
 Do domovského adresáře si nakopírujeme několik souborů, se kterými budeme pracovat
 
 ```shell
 cp /etc/hosts .
 cp /etc/hostname .
-sudo cp /var/log/dmesg .
+cp /var/log/dpkg.log .
 ```
+
+Všechny úkoly budeme řešit pomocí manuálových stránek (příkaz `man`), ověřte si, že jsou v systému dostupné
+
+```shell
+man ls
+```
+
+> Minimální instalace Debianu nemusí manuálové stránky obsahovat, v takovém případě je doinstalujte
+>
+> ```shell
+> sudo apt update
+> sudo apt install -y man-db manpages less
+> ```
 
 ## Představení základních příkazů
 
@@ -73,7 +92,7 @@ ls
 
 Pokud jste se pouze přihlásili do systému, měli byste vidět několik souborů a adresářů ve vašem domovském adresáři
 
-**Všechny úkoly v tomto worshopu vypracujte pouze za pomocí manuálových stránek**
+**Všechny úkoly v tomto workshopu vypracujte pouze za pomocí manuálových stránek** (`man <příkaz>`)
 
 Jak zobrazit skryté soubory?
 
@@ -114,7 +133,7 @@ ls -la
 
 </details>
 
-Jak zobrazit obsah adresáře s podrobnými informacemi a skrytými soubory, seřazený podle data vytvoření?
+Jak zobrazit obsah adresáře s podrobnými informacemi a skrytými soubory, seřazený podle času poslední změny (nejnovější nahoře)?
 
 <details>
     <summary>
@@ -127,7 +146,7 @@ ls -lat
 
 </details>
 
-Jak zobrazit obsah adresáře s podrobnými informacemi a skrytými soubory, seřazený podle velikosti souborů sesestupně (největší soubory nahoře)?
+Jak zobrazit obsah adresáře s podrobnými informacemi a skrytými soubory, seřazený podle velikosti souborů sestupně (největší soubory nahoře)?
 
 <details>
     <summary>
@@ -135,7 +154,7 @@ Jak zobrazit obsah adresáře s podrobnými informacemi a skrytými soubory, se�
     </summary>
 
 ```shell
-ls -lS
+ls -laS
 ```
 
 </details>
@@ -148,12 +167,12 @@ Jak zobrazit obsah adresáře s podrobnými informacemi a skrytými soubory, se�
     </summary>
 
 ```shell
-ls -lSr
+ls -laSr
 ```
 
 </details>
 
-Jak zobazit velikost souborů v MB, případně v GB - v lidsky čitelné formě?
+Jak zobrazit velikost souborů v KB, MB, případně v GB - v lidsky čitelné formě?
 
 <details>
     <summary>
@@ -166,7 +185,7 @@ ls -lh
 
 </details>
 
-Jak zobrazit místo uživatele a skupiny, UID a GID vlastníka souboru?
+Jak zobrazit místo jména uživatele a skupiny číselné UID a GID vlastníka souboru?
 
 <details>
     <summary>
@@ -225,7 +244,7 @@ cd ~
 
 </details>
 
-Předpokládejme, že si nepamatujete cestu do adersáře, kde jste před chvílí byli, jak se tam dostanete?
+Předpokládejme, že si nepamatujete cestu do adresáře, kde jste před chvílí byli, jak se tam dostanete?
 
 <details>
     <summary>
@@ -264,12 +283,10 @@ cd ..
 
 </details>
 
-Předpokládejme, že jste v domovském adresáři
-
 V jakém adresáři se budete nacházet po spuštění následujícího příkazu?
 
 ```shell
-cd .ssh/../.config/../
+cd /usr/bin/../lib/../../etc/..
 ```
 
 <details>
@@ -277,7 +294,13 @@ cd .ssh/../.config/../
         Řešení
     </summary>
 
-Stále v domovském adresáři
+V kořenovém adresáři `/`
+
+- `/usr/bin/..` → `/usr`
+- `/usr/lib/../..` → `/`
+- `/etc/..` → `/`
+
+Ověřit si to můžete příkazem `pwd`
 
 </details>
 
@@ -371,7 +394,7 @@ Jak zjistíte, že adresář byl odstraněn?
 ls ~/workshop/my/very/nested/directory
 ```
 
-Výsledek by měl vypada takto
+Výsledek by měl vypadat takto
 
 ```text
 ls: cannot access '/home/<username>/workshop/my/very/nested/directory': No such file or directory
@@ -410,7 +433,7 @@ rmdir ~/workshop/my/very/nested/directory
 rmdir: failed to remove '/home/<username>/workshop/my/very/nested/directory': Directory not empty
 ```
 
-Pokud použijeme `rm` na odstranění adresáře, dostanema ale jinou chybu
+Pokud použijeme `rm` na odstranění adresáře, dostaneme ale jinou chybu
 
 ```shell
 rm ~/workshop/my/very/nested/directory
@@ -448,7 +471,7 @@ rm -r ~/workshop/my/very
 
 </details>
 
-Minulý příkaz se nás zeptal na potvrzení, zdali chceme smazait i soubor `file6.txt`, jelikož je vlastněný uživatelem `root`
+Minulý příkaz se nás zeptal na potvrzení, zdali chceme smazat i soubor `file6.txt`, jelikož je vlastněný uživatelem `root`
 
 ```text
 rm: remove write-protected regular empty file '/home/<username>/workshop/my/very/file6.txt'?
@@ -586,7 +609,7 @@ cat /etc/passwd /etc/hostname
 
 </details>
 
-> Nicméně v praxi se často setkáte z tím, že se `cat` používá pouze na přečtení obsahu jednoho souboru a následně se s tímto obsahem pracuje pomocí jiných příkazů
+> Nicméně v praxi se často setkáte s tím, že se `cat` používá pouze na přečtení obsahu jednoho souboru a následně se s tímto obsahem pracuje pomocí jiných příkazů
 
 ### `less` a `more`
 
@@ -621,7 +644,7 @@ Jak se pohybujete v `less`?
 
 - `g` - na začátek
 - `G` - na konec
-- `/` - vyhledávání (funguje ale pouze dopředu od první zobrazené řádky)
+- `/` - vyhledávání dopředu, `?` - vyhledávání dozadu (`n` / `N` - další / předchozí výskyt)
 - `q` - ukončení
 
 </details>
@@ -745,7 +768,7 @@ První argument příkazu `grep` je regulární výraz, což znamená, že můž
 
 Jak zobrazíte pouze řádky, které obsahují řetězec `sh` na konci řádku?
 
-Tedy nechceme ve výsledku například uživate `sshd` apod.
+Tedy nechceme ve výsledku například uživatele `sshd` apod.
 
 <details>
     <summary>
@@ -771,9 +794,9 @@ grep '^t' /etc/passwd
 
 </details>
 
-Příkaz `grep` je velmi mocný, příkladem je například vyhledání a nálsedný výpis kontextu
+Příkaz `grep` je velmi mocný, příkladem je například vyhledání a následný výpis kontextu
 
-Jak zobrazíte řádky, které obsahují řetězec `sshd` a 2 řádky před a 2 řádky po?
+Jak zobrazíte řádky, které obsahují řetězec `root` a 2 řádky před a 2 řádky po?
 
 <details>
     <summary>
@@ -781,7 +804,13 @@ Jak zobrazíte řádky, které obsahují řetězec `sshd` a 2 řádky před a 2 
     </summary>
 
 ```shell
-grep -B 2 -A 2 sshd /etc/passwd
+grep -B 2 -A 2 root /etc/passwd
+```
+
+nebo zkráceně
+
+```shell
+grep -C 2 root /etc/passwd
 ```
 
 </details>
@@ -803,7 +832,7 @@ Všimněte si, že `find` vypisuje i skryté soubory a také v základu vyhledá
 
 Find také v základu hledá i adresáře
 
-- pokud chcete vzhledávat pouze soubory, použijte přepínač `-type f`
+- pokud chcete vyhledávat pouze soubory, použijte přepínač `-type f`
 - pokud pouze adresáře, použijte `-type d`
 
 Jak najdete všechny soubory ve vašem domovském adresáři, které začínají na písmeno `d`?
@@ -859,7 +888,7 @@ find ~ -type f -mtime -7
 
 </details>
 
-Jak najdete všechny soubory ve vašem domovském adresáři, které obsahují písmena `rc` **nebo** `conf`?
+Jak najdete všechny soubory ve vašem domovském adresáři, jejichž název obsahuje `rc` **nebo** `conf`?
 
 <details>
     <summary>
@@ -867,7 +896,24 @@ Jak najdete všechny soubory ve vašem domovském adresáři, které obsahují p
     </summary>
 
 ```shell
-find ~ -type f -name '*rc*' -o -name '*conf*'
+find ~ -type f \( -name '*rc*' -o -name '*conf*' \)
+```
+
+> Závorky jsou nutné, `-type f` (implicitní AND) má vyšší prioritu než `-o` (OR)
+>
+> Bez závorek by se `find ~ -type f -name '*rc*' -o -name '*conf*'` vyhodnotil jako `(-type f -name '*rc*') -o (-name '*conf*')` a vypsal by i adresáře obsahující `conf`
+
+</details>
+
+Jak najdete všechny soubory ve vašem domovském adresáři větší než 1 MB?
+
+<details>
+    <summary>
+        Řešení
+    </summary>
+
+```shell
+find ~ -type f -size +1M
 ```
 
 </details>
@@ -927,7 +973,7 @@ wc -c /etc/passwd
 
 [manuálová stránka](https://man7.org/linux/man-pages/man1/cut.1.html)
 
-`cut` je základní příkaz pro výběr a výřezu částí textu (cut out)
+`cut` je základní příkaz pro výběr a vyříznutí částí textu (cut out)
 
 Vyzkoušejte si vypsat první sloupec souboru `/etc/passwd`
 
@@ -967,17 +1013,19 @@ cut -d: -f1,6 /etc/passwd
 
 ### `sed`
 
-[manuálová stránka](https://man7.org/linux/man-pages/man1/sed.1p.html)
+[manuálová stránka](https://man7.org/linux/man-pages/man1/sed.1.html)
 
 `sed` je základní příkaz pro editaci textu (stream editor)
 
-Vyzkoušejte si nahradit všechny dvojtečky ve souboru `/etc/passwd` za mezery
+Vyzkoušejte si nahradit všechny dvojtečky v souboru `/etc/passwd` za mezery
 
 ```shell
 sed 's/:/ /g' /etc/passwd
 ```
 
-`'s/:/ /g'` je regulární výraz pro nahrazení všech výskytů `:` za mezeru
+`'s/:/ /g'` je `sed` příkaz pro nahrazení všech výskytů `:` za mezeru
+
+> `sed` soubor ve výchozím stavu nemění, upravený obsah pouze vypíše na výstup (přímou úpravu souboru zapnete přepínačem `-i`)
 
 Formát je `s/<pattern>/<replacement>/<flags>` kde
 
@@ -986,7 +1034,7 @@ Formát je `s/<pattern>/<replacement>/<flags>` kde
 - `<replacement>` je řetězec, kterým chceme ho nahradit
 - `<flags>` jsou různé přepínače, například `g` pro globální nahrazení (klasické flagy pro regulární výrazy)
 
-Jak zamaskujete uživatelské jména ve souboru `/etc/passwd` za `<masked>`?
+Jak zamaskujete uživatelská jména v souboru `/etc/passwd` za `<masked>`?
 
 <details>
     <summary>
@@ -994,7 +1042,7 @@ Jak zamaskujete uživatelské jména ve souboru `/etc/passwd` za `<masked>`?
     </summary>
 
 ```shell
-sed 's/^[^:]*:/<masked>:/g' /etc/passwd
+sed 's/^[^:]*:/<masked>:/' /etc/passwd
 ```
 
 </details>
@@ -1008,11 +1056,17 @@ sed 's/^[^:]*:/<masked>:/g' /etc/passwd
 Vytvořte si archiv `workshop.tar` ze souborů ve vašem domovském adresáři
 
 ```shell
-tar -cf workshop.tar ~
+cd
+tar -cf /tmp/workshop.tar ~
+mv /tmp/workshop.tar .
 ```
 
 - `-c` vytvoření archivu
 - `-f` určení názvu archivu
+
+> Archiv vytváříme v `/tmp`, aby se `tar` nepokoušel zabalit i sám sebe
+>
+> Hláška `Removing leading '/' from member names` je v pořádku, `tar` ukládá cesty relativně
 
 Jak zobrazíte obsah archivu `workshop.tar`?
 
@@ -1038,8 +1092,11 @@ Jak rozbalíte archiv `workshop.tar` do adresáře `~/workshop`?
     </summary>
 
 ```shell
-tar -xf workshop.tar -C ~
+mkdir -p ~/workshop
+tar -xf workshop.tar -C ~/workshop
 ```
+
+Soubory se rozbalí do `~/workshop/home/<username>/...`
 
 - `-x` rozbalení archivu
 - `-f` určení názvu archivu
@@ -1047,7 +1104,7 @@ tar -xf workshop.tar -C ~
 
 </details>
 
-Jak vyextrahujete pouze soubor `.bash_history` z archivu `workshop.tar`?
+Jak vyextrahujete pouze soubor `.bashrc` z archivu `workshop.tar` zpět na jeho původní místo?
 
 <details>
     <summary>
@@ -1055,7 +1112,7 @@ Jak vyextrahujete pouze soubor `.bash_history` z archivu `workshop.tar`?
     </summary>
 
 ```shell
-tar -xf workshop.tar -C / home/<username>/.bash_history
+tar -xf workshop.tar -C / home/<username>/.bashrc
 ```
 
 </details>
@@ -1065,7 +1122,7 @@ Jak jste si možná všimli, `tar` balí i celé cesty k souborům, což může 
 Komplikuje nám to například rozbalování archivu, jelikož jsme museli specifikovat
 
 1. root adresář `/` jako cíl rozbalení
-2. kompletní cestu k souboru `.bash_history`
+2. kompletní cestu k souboru `.bashrc`
 
 Jak vytvoříte archiv `workshop2.tar`, ve kterém soubory nebudou obsahovat prefix `home/<username>`?
 
@@ -1075,7 +1132,8 @@ Jak vytvoříte archiv `workshop2.tar`, ve kterém soubory nebudou obsahovat pre
     </summary>
 
 ```shell
-tar -cf workshop2.tar -C ~ .
+tar -cf /tmp/workshop2.tar -C ~ .
+mv /tmp/workshop2.tar ~
 ```
 
 - `-C` určení kořenového adresáře
@@ -1093,10 +1151,10 @@ Zobrazte si obsah archivu `workshop2.tar`
 tar -tf workshop2.tar
 ```
 
-Nyní můžeme jednoduše extrahovat soubor `.bash_history` do domovského adresáře
+Nyní můžeme jednoduše extrahovat soubor `.bashrc` do aktuálního adresáře
 
 ```shell
-tar -xf workshop2.tar ./.bash_history
+tar -xf workshop2.tar ./.bashrc
 ```
 
 </details>
@@ -1104,6 +1162,23 @@ tar -xf workshop2.tar ./.bash_history
 > Odstranění prefixu je velmi užitečné, pokud chceme archivovat soubory z jednoho adresáře a následně je rozbalit do jiného adresáře
 
 > Prefix `./` lze dodatečně odstranit pomocí argumentu `--transform='s/^\.\///'`
+
+Archivy se v praxi často i komprimují, `tar` umí archiv rovnou zkomprimovat například pomocí `gzip` (přepínač `-z`, přípona `.tar.gz`)
+
+Jak vytvoříte komprimovaný archiv `workshop.tar.gz` z adresáře `~/log`? Porovnejte jeho velikost s nekomprimovaným archivem.
+
+<details>
+    <summary>
+        Řešení
+    </summary>
+
+```shell
+tar -czf workshop.tar.gz -C ~ log
+tar -cf workshop-log.tar -C ~ log
+ls -lh workshop.tar.gz workshop-log.tar
+```
+
+</details>
 
 ### `date`
 
@@ -1201,7 +1276,7 @@ date -d '5 days' '+%Y-%m-%d'
 
 [manuálová stránka](https://www.man7.org/linux/man-pages/man1/bash.1.html#EXPANSION)
 
-Shellové expanze je jeden z kroků při zpracovávní shellových příkazů a zaměřuje se na speciální znaky
+Shellové expanze jsou jedním z kroků při zpracovávání shellových příkazů a zaměřují se na speciální znaky
 
 - `*` - shoda s libovolným počtem znaků
 - `?` - shoda s jedním znakem
@@ -1217,9 +1292,9 @@ Vyzkoušejte si vypsat všechny skryté soubory ve vašem domovském adresáři
 ls ~/.*
 ```
 
-Shell tyto znaky expanduje před spuštěním samotného příkazu nahradí skutečnými soubory
+Shell tyto znaky ještě před spuštěním samotného příkazu nahradí skutečnými soubory
 
-`ls` tedy nemusí umět pracovat s těmito znaky, ale shell mu je předá již expandoané
+`ls` tedy nemusí umět pracovat s těmito znaky, shell mu je předá již expandované
 
 Podívejte se například na to, jak jednoduchý `echo` příkaz pracuje s expanzí
 
@@ -1240,7 +1315,7 @@ echo hello{1..850}
 
 </details>
 
-Podobný styl expanze provádí i pro proměnné prostředí
+Podobný styl expanze shell provádí i pro proměnné prostředí
 
 ```shell
 echo $SHELL
@@ -1283,7 +1358,7 @@ Vytvořte si skript `hello.sh`, který vypíše řetězec `Hello, world!`
 echo 'Hello, world!'
 ```
 
-Skripům je vhodné nastavit práva pro spuštění
+Skriptům je potřeba nastavit práva pro spuštění
 
 ```shell
 chmod +x hello.sh
@@ -1339,9 +1414,9 @@ do
 done
 ```
 
-Jak vytvoříte skript `greet.sh`, který vypíše řetězec předaný řetezec X-krát?
+Jak vytvoříte skript `greet.sh`, který vypíše předaný řetězec X-krát?
 
-Volání bude vypada takto
+Volání bude vypadat takto
 
 ```shell
 ./greet.sh 10 "Hello, world!"
@@ -1388,10 +1463,10 @@ Volání bude vypadat takto
 ```shell
 #!/bin/bash
 
-if [ "$1" == "bar" ]
+if [ "$1" = "bar" ]
 then
     echo "foo"
-elif [ "$1" == "qux" ]
+elif [ "$1" = "qux" ]
 then
     echo "baz"
 fi
@@ -1440,6 +1515,8 @@ esac
 Ve skriptech je někdy potřeba spustit příkazy v novém shellu, který je oddělený od rodičovského shellu
 
 Toho lze docílit pomocí subshellu
+
+Častým případem je tzv. command substitution `$(...)`, která spustí příkaz v subshellu a nahradí se jeho výstupem
 
 Vytvořte si skript `subshell.sh`, který si do proměnné `MY_VAR` uloží výstup příkazu `ls -la` a následně tento výstup vypíše
 
@@ -1509,26 +1586,28 @@ Modifikujte skript tak, aby vypsal i uživatelské id, domovský adresář a she
 
 if grep -q "^$1:" /etc/passwd
 then
-    UID=$(grep "^$1:" /etc/passwd | cut -d: -f3)
-    HOME=$(grep "^$1:" /etc/passwd | cut -d: -f6)
-    SHELL=$(grep "^$1:" /etc/passwd | cut -d: -f7)
-    
-    echo "uid: $UID"
-    echo "home: $HOME"
-    echo "shell: $SHELL"
+    USER_UID=$(grep "^$1:" /etc/passwd | cut -d: -f3)
+    USER_HOME=$(grep "^$1:" /etc/passwd | cut -d: -f6)
+    USER_SHELL=$(grep "^$1:" /etc/passwd | cut -d: -f7)
+
+    echo "uid: $USER_UID"
+    echo "home: $USER_HOME"
+    echo "shell: $USER_SHELL"
 else
     echo "User does not exist" >&2
     exit 1
 fi
 ```
 
+> Proměnné nemůžeme pojmenovat `UID`, `HOME` nebo `SHELL` - `UID` je v bashi pouze pro čtení a `HOME` a `SHELL` jsou důležité proměnné prostředí, které bychom si přepsali
+
 </details>
 
 ### Úkol 2
 
-Vytvořte zálohou skript, který zazálohuje vaši složku `~/.ssh` do adresáře `~/backup`
+Vytvořte zálohovací skript, který zazálohuje vaši složku `~/.ssh` do adresáře `~/backup`
 
-Zálhování bude provedeno pomocí `tar` archivu a bude provádět rotaci záloh
+Zálohování bude provedeno pomocí `tar` archivu a bude provádět rotaci záloh
 
 - při každém spuštění skriptu se vytvoří nový archiv ve formátu `backup-<timestamp>.tar`
 - při každém spuštění skriptu se smažou nejstarší zálohy, pokud jich je více než 5
@@ -1551,14 +1630,16 @@ BACKUP_DIR=~/backup
 SSH_DIR=~/.ssh
 
 # vytvoření adresáře pro zálohy
-mkdir -p $BACKUP_DIR
+mkdir -p "$BACKUP_DIR"
 
 # vytvoření nové zálohy
-tar -cf $BACKUP_DIR/backup-$(date +%s).tar -C $SSH_DIR .
+tar -cf "$BACKUP_DIR/backup-$(date +%s).tar" -C "$SSH_DIR" .
 
-# smazání nejstarších záloh
-OLD=$(ls -t $BACKUP_DIR | tail -n +6)
-rm -f $BACKUP_DIR/$OLD
+# smazání nejstarších záloh (ponecháme 5 nejnovějších)
+for OLD in $(ls -t "$BACKUP_DIR" | tail -n +6)
+do
+    rm -f "$BACKUP_DIR/$OLD"
+done
 ```
 
 </details>
@@ -1571,7 +1652,9 @@ V shellu můžete řetězit příkazy pomocí `;`, `&&` a `||`
 
 - `;` - odděluje příkazy a spustí je postupně
 - `&&` - odděluje příkazy a spustí je postupně, pokud předchozí příkaz vrátí stavový kód `0`
-- `||` - odděluje příkazy a spustí je postupně, pokud předchozí příkaz vrátí stavový kód `1`
+- `||` - odděluje příkazy a spustí je postupně, pokud předchozí příkaz vrátí nenulový stavový kód (chybu)
+
+> Stavový kód posledního příkazu zjistíte pomocí `echo $?`
 
 Vyzkoušejte si řetězení příkazů
 
@@ -1609,15 +1692,26 @@ Goodbye, world!
 
 Jaký bude výstup následujícího příkazu?
 
+> Příkaz `exit` spouštíme v subshellu `( ... )`, jinak by ukončil váš aktuální terminál
+
 ```shell
-exit 1 && echo "Hello, world!"
+(exit 1) && echo "Hello, world!"
 ```
 
 A jaký bude výstup následujícího příkazu?
 
 ```shell
-exit 1 || echo "Hello, world!"
+(exit 1) || echo "Hello, world!"
 ```
+
+<details>
+    <summary>
+        Řešení
+    </summary>
+
+První příkaz nevypíše nic, druhý vypíše `Hello, world!`
+
+</details>
 
 ### pipelining
 
@@ -1635,7 +1729,7 @@ Jaký bude výstup následujícího příkazu?
 ls ~ | grep 'log' | wc -l
 ```
 
-Zkuste zkombinovat `find` a `grep` tak, aby vypsaly všechny soubory ve vašem domovském adresáři, které obsahují slovo `log`
+Zkuste zkombinovat `find` a `grep` tak, aby vypsaly všechny soubory ve vašem domovském adresáři, jejichž cesta obsahuje slovo `log`
 
 <details>
     <summary>
@@ -1656,14 +1750,16 @@ Modifikujte předchozí příkaz tak, aby místo `/home/<username>` vypisoval po
     </summary>
 
 ```shell
-find ~ | grep 'log' | sed "s|/home/.*/|~/|"
+find ~ | grep 'log' | sed "s|^$HOME|~|"
 ```
+
+> Používáme dvojité uvozovky, aby shell expandoval proměnnou `$HOME`, a oddělovač `|` místo `/`, protože cesta sama obsahuje `/`
 
 </details>
 
 ## Přesměrování
 
-Výstup příkazů lze přesměrovat do souborů, pípes a jiných procesů
+Výstup příkazů lze přesměrovat do souborů, rour (pipes) a jiných procesů
 
 - `>` - přesměrování výstupu do souboru (přepíše obsah, overwrite)
 - `>>` - přesměrování výstupu do souboru (přidá na konec, append)
@@ -1683,7 +1779,11 @@ Uložte si výstup příkazu `ls -la` do souboru `ls.txt`
 ls -la > ls.txt
 ```
 
-Velká část programů podporuje čtění vstupu ze standardního vstupu, již jsme viděli například `grep`
+Velká část programů podporuje čtení ze standardního vstupu, již jsme viděli například `grep`
+
+```shell
+grep root < /etc/passwd
+```
 
 ### `xargs`
 
@@ -1699,7 +1799,7 @@ ls | xargs -I {} echo "File: {}"
 
 - `-I` určuje, že se má nahradit `{}` řádkem vstupu
 
-Pokud tedy na vstupu dostáváme seznam souborů, můžeme s nimi spouštět různé příkazy a ukladát je například do specální složky
+Pokud tedy na vstupu dostáváme seznam souborů, můžeme s nimi spouštět různé příkazy a ukládat je například do speciální složky
 
 Jak zkopírujete všechny soubory ve vašem domovském adresáři do složky `~/backup`, ale se jménem ve formátu `<filename>.bak`?
 
@@ -1709,8 +1809,12 @@ Jak zkopírujete všechny soubory ve vašem domovském adresáři do složky `~/
     </summary>
 
 ```shell
-ls ~ | xargs -I {} cp {} ~/backup/{}.bak
+mkdir -p ~/backup
+cd ~
+ls | xargs -I {} cp {} ~/backup/{}.bak
 ```
+
+> Adresáře `cp` bez přepínače `-r` přeskočí a vypíše chybu `-r not specified; omitting directory`, což je v tomto případě v pořádku
 
 </details>
 
@@ -1727,15 +1831,15 @@ Jedná se o tzv. T-příkaz, který zapisuje vstup na dvě místa
 
 Využívá se například při logování
 
-Vyzkoušejte si zápis výstupu příkazu `ls` do souboru `ls.txt` a zároveň na standardní výstup
+Vyzkoušejte si zápis výstupu příkazu `ls` do souboru `lsla.txt` a zároveň na standardní výstup
 
 ```shell
 ls -la | tee lsla.txt
 ```
 
-Lze nahlédnout, že `tee` vypisuje výstup na standardní našeho terminálu, ale zároveň zapisal výstup příkazu `ls` do souboru `lsla.txt`
+Lze nahlédnout, že `tee` vypisuje výstup na standardní výstup našeho terminálu, ale zároveň zapsal výstup příkazu `ls` do souboru `lsla.txt`
 
-Programy mohou zapisovat do tzn. file-descriptorů, které jsou číslovány
+Programy mohou zapisovat do tzv. file-descriptorů, které jsou číslovány
 
 - `0` - standardní vstup (stdin, readonly)
 - `1` - standardní výstup (stdout)
@@ -1762,6 +1866,19 @@ Tímto jsme shellu řekli, že má filedescriptor `2` (stderr) přesměrovat do 
 
 Filtrovat stderr je někdy vhodné, pokud například spouštíme `find` na celém systémovém disku a jelikož do některých adresářů nemáme přístup, chybový výstup může být velmi dlouhý
 
+Jak najdete na celém systému všechny soubory s názvem `sshd_config` a skryjete přitom chyby `Permission denied`?
+
+<details>
+    <summary>
+        Řešení
+    </summary>
+
+```shell
+find / -name 'sshd_config' 2>/dev/null
+```
+
+</details>
+
 ## `sudo`, `su` a uživatelská oprávnění
 
 Základní uživatelská oprávnění v Linuxu jsou založena na třech oprávněních
@@ -1770,7 +1887,7 @@ Základní uživatelská oprávnění v Linuxu jsou založena na třech oprávn�
 - `w` - write (zápis)
 - `x` - execute (spuštění)
 
-Linux poté umožňuje nastavovat tyto práva na soubory a adresáře pro tři skupiny uživatelů
+Linux poté umožňuje nastavovat tato práva na soubory a adresáře pro tři skupiny uživatelů
 
 - vlastník souboru
 - vlastnící skupina uživatelů
@@ -1782,7 +1899,7 @@ Vyzkoušejte si zobrazit uživatelská oprávnění souboru `/etc/passwd`
 ls -la /etc/passwd
 ```
 
-Výsupt by měl vypadat nějak takto
+Výstup by měl vypadat nějak takto
 
 ```text
 -rw-r--r-- 1 root root
@@ -1805,15 +1922,15 @@ V tomto případě tedy přečteme, že
 - uživatelé ve skupině `root` mají práva na čtení
 - ostatní uživatelé mají práva na čtení
 
-Práva lze jednoduš zakódovat pomocí binární soustavy do tří bitů
+Práva lze jednoduše zakódovat pomocí binární soustavy do tří bitů
 
 - první bit určuje, zdali můžeme číst
 - druhý bit určuje, zdali můžeme zapisovat
 - třetí bit určuje, zdali můžeme spouštět
 
-Exisutje tedy 8 kombinací těchto tří bitů, které lze zakódovat do čísel 0 - 7
+Existuje tedy 8 kombinací těchto tří bitů, které lze zakódovat do čísel 0 - 7
 
-Často se setkáte s tím, že se práva učují například jako 775, kde po přepisu do binárního tvaru dostaneme
+Často se setkáte s tím, že se práva určují například jako 775, kde po přepisu do binárního tvaru dostaneme
 
 - 7 - 111 - rwx (vlastník může číst, zapisovat a spouštět)
 - 7 - 111 - rwx (skupina může číst, zapisovat a spouštět)
@@ -1825,7 +1942,7 @@ Vytvořte si soubor permissions.txt
 touch permissions.txt
 ```
 
-Základní práva jsou nastavena na většine linuxu následovně 
+Výchozí práva nových souborů jsou na většině Linuxů nastavena následovně
 
 ```text
 -rw-r--r--
@@ -1843,7 +1960,7 @@ Na změnu práv k souborům a adresářům slouží příkaz `chmod`
 
 [manuálová stránka](https://man7.org/linux/man-pages/man1/chmod.1p.html)
 
-Vyzkoušejte si změnit práva souboru `permissions.txt` na plná prává, tzn čtení, zápis i spouštění pro všechny uživatele
+Vyzkoušejte si změnit práva souboru `permissions.txt` na plná práva, tzn. čtení, zápis i spouštění pro všechny uživatele
 
 <details>
     <summary>
@@ -1876,8 +1993,10 @@ chmod 600 permissions.txt
 nebo více čitelná alternativa
 
 ```shell
-chmod u+rw,g-rwx,o-rwx permissions.txt
+chmod u=rw,go= permissions.txt
 ```
+
+> `+` a `-` práva přidávají / odebírají, `=` je nastaví přesně (ostatní odebere)
 
 </details>
 
@@ -1887,7 +2006,7 @@ chmod u+rw,g-rwx,o-rwx permissions.txt
 
 `sudo` je základní příkaz pro spuštění příkazů s oprávněními jiného uživatele, primárně s oprávněními superuživatele (root)
 
-Pomocí normálního uživatele například nemůžete měnit soubory ve složce `/etc`, vyzkou3ejte si
+Pomocí normálního uživatele například nemůžete měnit soubory ve složce `/etc`, vyzkoušejte si
 
 ```shell
 touch /etc/cant-create-file
@@ -1915,8 +2034,8 @@ ls -la /etc/can-create-file
 -rw-r--r-- 1 root root 0 Mar 13 11:38 /etc/can-create-file
 ```
 
-To, že nás uživatel může používat `sudo` a spouštět takto příkazy jako root
-je definované v souboru `/etc/sudoers`
+To, že náš uživatel může používat `sudo` a spouštět takto příkazy jako root,
+je definované v souboru `/etc/sudoers` a v souborech v adresáři `/etc/sudoers.d/`
 
 ```shell
 sudo cat /etc/sudoers
@@ -1931,16 +2050,16 @@ sudo cat /etc/sudoers
 ...
 ```
 
-Tento řádek konfiguruje `sudo` příkaz, aby povolil uživatelům ve skupině `sudo`
-
 Formát je následující
 
 ```text
-<user/group> <host>=(<runas>) <command>
+<user/%group> <host>=(<runas_user>:<runas_group>) <command>
 ```
 
+Tento řádek tedy povoluje uživatelům ve skupině `sudo` spustit
+
 - na jakémkoliv hostu (stroji)
-- za jakéhokoliv uživatele
+- za jakéhokoliv uživatele a skupinu
 - jakýkoliv příkaz
 
 Pokud chceme přidat uživatele do skupiny `sudo`, můžeme použít příkaz `usermod`
@@ -1950,15 +2069,26 @@ sudo usermod -aG sudo <username>
 ```
 
 Takto nastavené `sudo` avšak uživatele nejdříve požádá o heslo,
-na Coder instancích je přímo pro vašeho uživatele nastavené speciální pravidlo v souboru `/etc/sudoers.d/90-cloud-init-users`
+na Coder instancích přitom `sudo` žádné heslo nevyžaduje
+
+Jak najdete pravidlo, které vašemu uživateli povoluje `sudo` bez hesla (klíčové slovo `NOPASSWD`)?
+
+<details>
+    <summary>
+        Řešení
+    </summary>
 
 ```shell
-sudo cat /etc/sudoers.d/90-cloud-init-users
+sudo grep -r NOPASSWD /etc/sudoers /etc/sudoers.d/
 ```
+
+Na Coder instancích pravidlo vytváří `cloud-init` v souboru `/etc/sudoers.d/90-cloud-init-users`
 
 ```text
 <username> ALL=(ALL) NOPASSWD:ALL
 ```
+
+</details>
 
 Toto pravidlo říká, že uživatel `<username>` může používat `sudo` **bez hesla**
 
@@ -1973,9 +2103,12 @@ Umožňuje nám přepnout se dočasně na jiného uživatele, pokud máme dostat
 Nejdříve si musíme nějakého uživatele vytvořit a nastavit mu heslo
 
 ```shell
-sudo useradd demo
+sudo useradd -m -s /bin/bash demo
 sudo passwd demo
 ```
+
+- `-m` vytvoří uživateli domovský adresář
+- `-s` nastaví uživateli shell
 
 Následně se můžeme přepnout na tohoto uživatele
 
@@ -1993,20 +2126,26 @@ pwd
 /home/<username>
 ```
 
-Jelikož jsme jiný uživatel, nemáme práva na soubory ve složce `/home/<username>`
+Jelikož jsme jiný uživatel, nemáme práva na soubory, které jsou přístupné pouze vlastníkovi, například adresář `.ssh`
 
 ```shell
-ls -la
+ls -la .ssh
 ```
 
 ```text
-ls: cannot open directory '.': Permission denied
+ls: cannot open directory '.ssh': Permission denied
+```
+
+Proč? Podívejte se na práva adresáře `.ssh`
+
+```shell
+ls -ld .ssh
 ```
 
 Tento uživatel nemá ani práva na používání `sudo`
 
 ```shell
-sudo ls -la
+sudo ls -la .ssh
 ```
 
 ```text
@@ -2022,7 +2161,9 @@ exit
 Pomocí `visudo` nebo pomocí editace souborů v `/etc/sudoers.d/` můžeme nastavit,
 kteří uživatelé mohou používat `sudo` a jaké mají mít práva
 
-Jak přidáte práva uživateli `demo` k používání `sudo`, ale pouze na příka `ls`?
+Jak přidáte práva uživateli `demo` k používání `sudo`, ale pouze na příkaz `ls`?
+
+> V `sudoers` je nutné uvádět plnou cestu k programu, tu zjistíte pomocí `which ls`
 
 <details>
     <summary>
@@ -2030,7 +2171,13 @@ Jak přidáte práva uživateli `demo` k používání `sudo`, ale pouze na př�
     </summary>
 
 ```shell
-echo "demo ALL=(ALL) NOPASSWD:/bin/ls" | sudo tee /etc/sudoers.d/demo
+echo "demo ALL=(ALL) NOPASSWD:/usr/bin/ls" | sudo tee /etc/sudoers.d/demo
+```
+
+Syntaxi souboru je vhodné ověřit, chybný `sudoers` soubor může `sudo` úplně rozbít
+
+```shell
+sudo visudo -c
 ```
 
 </details>
@@ -2039,9 +2186,23 @@ Zkuste se znovu přepnout na uživatele `demo` a zkusit spustit příkaz `ls` po
 
 ```shell
 su demo
-sudo ls
+sudo ls -la .ssh
 ```
 
-Tentokát by se vám již mělo podařit spustit příkaz `ls` pomocí `sudo` a vypsat soubory v domovském adresáři jiného uživatele.
+Tentokrát by se vám již mělo podařit spustit příkaz `ls` pomocí `sudo` a vypsat obsah adresáře `.ssh` jiného uživatele
+
+Jiný příkaz než `ls` ale uživatel `demo` pomocí `sudo` spustit nemůže
+
+```shell
+sudo cat .ssh/authorized_keys
+```
+
+Na závěr se vraťte zpět ke svému uživateli a uživatele `demo` i jeho pravidlo odstraňte
+
+```shell
+exit
+sudo rm /etc/sudoers.d/demo
+sudo userdel -r demo
+```
 
 <!-- {% endraw %} -->
